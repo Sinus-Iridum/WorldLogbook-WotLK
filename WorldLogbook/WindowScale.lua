@@ -1,0 +1,2 @@
+-- Compatibility entry for clients still using the v2.01.000 file list.
+-- UI.lua now owns the scale controller.

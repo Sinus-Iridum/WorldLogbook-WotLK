@@ -1,0 +1,5 @@
+WorldLogbook v1.00.000
+
+- Added initial planned-page navigation.
+- Created the first in-game window, navigation and sample Overview dashboard.
+- No tracking engine was included.

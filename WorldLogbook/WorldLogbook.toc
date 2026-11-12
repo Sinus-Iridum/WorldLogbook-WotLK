@@ -1,0 +1,34 @@
+## X-GitHub-Repository: https://github.com/Sinus-Iridum/WorldLogbook-WotLK
+## X-GitHub: https://github.com/Sinus-Iridum
+## Interface: 30300
+## Title: WorldLogbook
+## Notes: A privacy-conscious character activity and statistics logbook.
+## Author: Sinus_Iridum
+## X-Maintainer: Sinus_Iridum
+## X-WorldLogbookBuild: WotLK 3.3.5a v2.01.002
+## Version: 2.01.002
+## SavedVariables: WorldLogbookDB
+## SavedVariablesPerCharacter: WorldLogbookCharDB
+
+Core.lua
+Database.lua
+Clock.lua
+Theme.lua
+TrackerManager.lua
+Runtime.lua
+Journal.lua
+TimeTracker.lua
+WorldTracker.lua
+ActivityTracker.lua
+CombatTracker.lua
+CharacterTracker.lua
+MovementTracker.lua
+ProgressionTracker.lua
+ProfessionTracker.lua
+EconomyTracker.lua
+GroupTracker.lua
+DataManager.lua
+Reports.lua
+ReportUI.lua
+Diagnostics.lua
+UI.lua

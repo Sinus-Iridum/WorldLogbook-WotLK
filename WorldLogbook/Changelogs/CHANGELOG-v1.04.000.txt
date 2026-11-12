@@ -1,0 +1,7 @@
+WorldLogbook v1.04.000
+
+- Added WorldTracker.lua for independent zone, subzone and instance visit intervals.
+- Added account-wide aggregate snapshots for known characters while preserving
+  per-character detail.
+- Added a functional World & Travel page with character/account scope, zone/subzone
+  tables,.

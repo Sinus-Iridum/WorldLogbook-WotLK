@@ -1,0 +1,6 @@
+WorldLogbook v1.02.000
+
+- Added account-wide WorldLogbookDB and per-character WorldLogbookCharDB storage.
+- Added schema versioning and non-destructive initialization/migration scaffolding.
+- Added a realm + character registry with class, race, level and first/last-seen
+  metadata.

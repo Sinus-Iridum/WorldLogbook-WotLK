@@ -1,0 +1,7 @@
+WorldLogbook v2.00.000
+
+- Added collectors across all 14 tracking categories, with independent section
+  controls.
+- Added AFK/DND, inferred activity, manual timing, combat, enemies, abilities,
+  character.
+- Added dated retention rollups, scoped resets, private sessions and WLOG2 backups.

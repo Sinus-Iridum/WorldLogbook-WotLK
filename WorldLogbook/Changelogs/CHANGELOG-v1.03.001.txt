@@ -1,0 +1,7 @@
+WorldLogbook v1.03.001
+
+- Moved slash-command registration into Core.lua so commands are available
+  independently.
+- Added /worldlogbook, /wlogbook and /wlog as unambiguous long-form alternatives;
+  retained /wl.
+- Added show, hide, toggle, status and help command arguments.

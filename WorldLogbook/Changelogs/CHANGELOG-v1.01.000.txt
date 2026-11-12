@@ -1,0 +1,5 @@
+WorldLogbook v1.01.000
+
+- Introduced the revised near-black/navy and electric-violet visual identity.
+- Added cyan and magenta supporting accents.
+- Added grouped navigation for planned feature areas.

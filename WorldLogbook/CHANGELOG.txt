@@ -1,0 +1,105 @@
+WorldLogbook - Changelog
+
+2.01.001 - Interface startup fix
+- Fixed startup when the client still uses a file list that omits WindowScale.lua.
+- Kept the window hidden during construction so errors leave the game view clear.
+
+2.01.000 - Readable Interface
+- Reflowed the dashboard, tables, navigation, reports, settings and dialogs for
+  larger text and higher contrast.
+- Added a uniform scale grip in the bottom-right corner and an active-scale readout.
+- Added Escape closing through Wrath's normal window controls.
+- Simplified the header to a text title and character context.
+
+2.00.000 - Complete Edition
+- Added collectors across all 14 tracking categories, with independent section controls.
+- Added AFK/DND, inferred activity, manual timing, combat, enemies, abilities, character
+  snapshots, movement, professions, progression, economy, group/PvP and panel time.
+- Expanded the violet dashboard with searchable reports, timelines, history, and
+  account comparisons.
+- Added dated retention rollups, scoped resets, private sessions and WLOG2 backups.
+- Migrates v1 detailed history to portable account-managed character records.
+- Retries incomplete location captures and guards playtime snapshots across level changes.
+- Verified Lua 5.1 startup, event logic, migration and backup flows with simulated game APIs.
+
+1.04.000 - Zone and instance tracking
+- Added WorldTracker.lua for independent zone, subzone and instance visit intervals.
+- Accumulates total time, visit counts, average visit duration, longest visit, and first/last visit.
+- Tracks instances by the 3.3.5a GetInstanceInfo() name/type/difficulty return values; no later
+  expansion instanceMapID return is assumed.
+- Keeps instance time out of outdoor-zone rankings; total location time combines outdoor zones
+  and instances, while instance time is shown as a subset.
+- Added account-wide aggregate snapshots for known characters while preserving per-character detail.
+- Added a functional World & Travel page with character/account scope, zone/subzone tables,
+  instance rankings and live current-location duration.
+- Moved tracking defaults from opt-in to enabled-by-default for new and existing installations.
+- Added one-time account schema migration 4; all tracker categories are enabled once, then
+  individual preferences persist. Earlier versions did not preserve explicit-vs-default OFF.
+- Added character schema migration 3 for zone, subzone, instance and visit records.
+- Added WorldTracker diagnostics and zone/subzone API/event checks.
+- Defers zone-event sampling by 0.20 seconds to avoid capturing stale location API values.
+- Added clear NOT BUILT / RECORDING / PAUSED / DISABLED preference statuses.
+- No chat messages, chat contents, player coordinates or routes are stored.
+- Detailed visit history is capped at 360 entries per character; aggregates are retained.
+
+1.03.001 - Slash command and window visibility hotfix
+- Moved slash-command registration into Core.lua so commands are available independently
+  of successful GUI construction.
+- Added /worldlogbook, /wlogbook and /wlog as unambiguous long-form alternatives; retained /wl.
+- Re-registers aliases at PLAYER_LOGIN to reduce conflicts with other addons registering
+  short aliases during addon loading.
+- Added show, hide, toggle, status and help command arguments.
+- Added explicit chat feedback when the interface opens or closes.
+- Added initialization error capture and a status command that reports UI availability
+  and any captured initialization error instead of silently doing nothing.
+- Exposed the main window through the addon namespace for reliable command handling.
+- Raised the main window from HIGH to DIALOG strata and raises it when opened, preventing
+  common addon configuration windows from covering it.
+- No tracker data schema changes; existing SavedVariables are preserved.
+
+1.03.000 - Time & Session Tracking
+- Implemented the first real data collector: Time & Sessions.
+- Added opt-in server playtime synchronization through RequestTimePlayed() / TIME_PLAYED_MSG;
+  automatic synchronization is limited to once per login/reload rather than every zone load.
+- Stores the latest server-reported total character playtime and current-level playtime.
+- Adds known-character account playtime aggregation using the latest saved server snapshots.
+- Records locally observed session start/end times and durations while Time & Sessions is enabled.
+- Adds session count, average duration, longest session and total observed time.
+- Merges very short logout/reload gaps (30 seconds or less) into the previous session; the gap itself is excluded.
+- Separates observed session duration from server-reported lifetime playtime.
+- Ends collection when the tracker is disabled or global tracking is paused.
+- Added functional Time & Activity and Sessions pages.
+- Replaced fictional Overview playtime metrics and sample session chart with real data / empty states.
+- Updated Privacy & Tracking messaging to identify the single implemented collector.
+- Added account and per-character database schema migrations for time records.
+- Updated diagnostics with time-tracker state and session-related events.
+- Other tracker categories remain unimplemented and do not collect data.
+
+1.02.000 - Core foundation
+- Reorganized the addon into separate Core, Database, Clock, Theme, Tracker Manager,
+  Diagnostics and UI modules.
+- Added account-wide WorldLogbookDB and per-character WorldLogbookCharDB storage.
+- Added schema versioning and non-destructive initialization/migration scaffolding.
+- Added a realm + character registry with class, race, level and first/last-seen metadata.
+- Added a shared runtime clock for elapsed session diagnostics.
+- Added centralized violet theme tokens and a theme registration interface for future themes.
+- Added independent, opt-in tracker preferences and a global pause safeguard.
+- Added a functional Privacy & Tracking page; preferences are saved but do not collect data.
+- Added a read-only Diagnostics page for API presence, event registration, database,
+  character identity and runtime clock checks.
+- Preserved the approved violet dashboard and existing navigation/page previews.
+- No gameplay tracking modules are implemented or active in this release.
+
+1.01.000 - Violet dashboard UI prototype
+- Introduced the revised near-black/navy and electric-violet visual identity.
+- Added cyan and magenta supporting accents.
+- Reworked dashboard cards, panels, navigation and page previews.
+- Added grouped navigation for planned feature areas.
+- Added DESIGN_PLAN.md with product scope, page architecture, privacy rules,
+  tracking definitions, data architecture and implementation roadmap.
+- Tracking remained disabled; dashboard values were illustrative only.
+
+1.00.000 - Initial UI prototype
+- Created the first in-game window, navigation and sample Overview dashboard.
+- Added initial planned-page navigation.
+- No tracking engine was included.

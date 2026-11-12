@@ -1,0 +1,7 @@
+WorldLogbook v1.03.000
+
+- Added opt-in server playtime synchronization through RequestTimePlayed() /
+  TIME_PLAYED_MSG;.
+- Adds known-character account playtime aggregation using the latest saved server
+  snapshots.
+- Adds session count, average duration, longest session and total observed time.

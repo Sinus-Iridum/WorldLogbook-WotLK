@@ -1,0 +1,5 @@
+WorldLogbook v2.01.000
+
+- Added a uniform scale grip in the bottom-right corner and an active-scale readout.
+- Added Escape closing through Wrath's normal window controls.
+- Reflowed the dashboard, tables, navigation, reports, settings and dialogs for.
