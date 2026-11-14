@@ -1,0 +1,6 @@
+WorldLogbook v2.02.000
+
+- Added Buffs on me under Abilities with total duration and longest continuous
+  uptime for buffs on your character.
+- Added left-click and right-click dropdowns for report, character and grouping
+  selectors. The report arrows still step through options.

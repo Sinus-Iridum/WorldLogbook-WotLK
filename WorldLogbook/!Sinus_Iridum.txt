@@ -3,6 +3,12 @@ Maintainer: Sinus_Iridum
 GitHub profile: https://github.com/Sinus-Iridum
 Project page: https://github.com/Sinus-Iridum/WorldLogbook-WotLK
 
+v2.02.000
+- Added Buffs on me under Abilities with total duration and longest continuous
+  uptime for buffs on your character.
+- Added left-click and right-click dropdowns for report, character and grouping
+  selectors. The report arrows still step through options.
+
 v2.01.002
 - Added the full release history and the missing per-version changelogs.
 - Updated the release version and maintainer links.

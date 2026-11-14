@@ -1,7 +1,7 @@
 -- Wrath combat-log header: time, event, source GUID/name/flags, destination GUID/name/flags.
 local addon = WorldLogbook
 local J = addon.Journal
-local C = {enemies = {}, auras = {}, summons = {}, casts = {}, sent = {}, castSerial = 0}
+local C = {enemies = {}, auras = {}, playerBuffs = {}, summons = {}, casts = {}, sent = {}, castSerial = 0}
 addon.CombatTracker = C
 local quiet = 6
 local bossIDs = {
@@ -184,6 +184,30 @@ local function SpellKey(id, name, rank)
     local link = addon:API("GetSpellLink", name)
     local fromLink = type(link) == "string" and link:match("|Hspell:(%d+)")
     return fromLink and ("spell:" .. fromLink) or ("name:" .. name .. "/" .. (rank or ""))
+end
+
+function C:UpdatePlayerBuffs()
+    if not addon.Runtime.inWorld or not Allowed("spells", "playerBuffs") then return end
+    local seen = {}
+    for index = 1, 64 do
+        local name, rank, _, _, _, _, _, _, _, _, spellID = addon:API("UnitAura", "player", index, "HELPFUL")
+        if not name or name == "" then break end
+        local key = SpellKey(spellID, name, rank)
+        seen[key] = true
+        if not self.playerBuffs[key] then
+            local timer = {}
+            local label = rank and rank ~= "" and (name .. " (" .. rank .. ")") or name
+            J:Start(timer, "spells", "playerBuffs", key, label)
+            self.playerBuffs[key] = timer
+        end
+    end
+    -- Stacks, refreshes and simultaneous copies share one interval per spell.
+    for key, timer in pairs(self.playerBuffs) do
+        if not seen[key] then
+            J:Finish(timer, true, nil, {count = 1})
+            self.playerBuffs[key] = nil
+        end
+    end
 end
 
 function C:CastSent(unit, name, rank)
@@ -520,6 +544,10 @@ function C:Close(category)
     end
     if not category or category == "spells" then
         for key in pairs(self.auras) do self:FinishAura(key) end
+        for key, timer in pairs(self.playerBuffs) do
+            J:Finish(timer, true, nil, {count = 1})
+            self.playerBuffs[key] = nil
+        end
         for unit, cast in pairs(self.casts) do self:FinishCast(unit, cast) end
         self.sent, self.lastSuccess, self.spellUses = {}, nil, nil
     end
@@ -533,6 +561,7 @@ function C:OnSettingsChanged()
     if not addon.Runtime.inWorld then return end
     self:UpdateState(addon:API("UnitAffectingCombat", "player"))
     self:UpdatePet()
+    self:UpdatePlayerBuffs()
 end
 
 function addon:InitializeCombatTracker()
@@ -542,7 +571,7 @@ function addon:InitializeCombatTracker()
         {"deaths", "Deaths"}, {"pets", "Pets and guardians"}})
     J:Define("enemies", {{"engagements", "Enemy engagements"}})
     J:Define("spells", {{"casts", "Casts and channels"}, {"output", "Spell output"}, {"auras", "Aura uptime"},
-        {"utility", "Pet abilities"}, {"consumables", "Consumables"}})
+        {"playerBuffs", "Buffs on me"}, {"utility", "Pet abilities"}, {"consumables", "Consumables"}})
     for _, category in ipairs({"combat", "enemies", "spells"}) do self.TrackerManager:RegisterTracker(category, C) end
     self:On("PLAYER_ENTERING_WORLD", function()
         C.player = addon:API("UnitGUID", "player")
@@ -559,6 +588,7 @@ function addon:InitializeCombatTracker()
     end)
     self:On("PLAYER_DEAD", function() C:Death() end)
     self:On("UNIT_PET", function(unit) if unit == "player" then C:UpdatePet() end end)
+    self:On("UNIT_AURA", function(unit) if unit == "player" then C:UpdatePlayerBuffs() end end)
     self:On("COMBAT_LOG_EVENT_UNFILTERED", function(...) C:OnLog(...) end)
     self:On("UNIT_SPELLCAST_SENT", function(...) C:CastSent(...) end)
     self:On("UNIT_SPELLCAST_START", function(unit, name, rank, _, id) C:CastStarted(unit, name, rank, id, false) end)
@@ -578,5 +608,6 @@ function addon:InitializeCombatTracker()
         for guid, expires in pairs(C.summons) do if expires < now then C.summons[guid] = nil end end
         if C.state then J:Split(C.state) end
         if C.petTimer then J:Split(C.petTimer) end
+        for _, timer in pairs(C.playerBuffs) do J:Split(timer) end
     end)
 end

@@ -11,6 +11,7 @@ local modeNames = {total = "Totals", records = "Records", day = "By day", week =
     class = "By class", race = "By race", bracket = "By level bracket", role = "By LFG role"}
 local modes = {"total", "records", "day", "week", "month", "year", "hour", "weekday", "zone", "level", "session"}
 local accountModes = {"total", "class", "race", "bracket", "role"}
+local menuWidth, menuRowHeight, menuMaxRows = 266, 30, 12
 local columnLabels = {weightedAverage = "Weighted avg.", damagePerHour = "Damage / hour",
     killsPerHour = "Kills / hour", xpPerHour = "XP / hour"}
 
@@ -73,6 +74,7 @@ function V:DismissOverlays()
     for _, input in ipairs(self.inputs) do input:ClearFocus() end
     if self.dialog then self.dialog:Hide() end
     if self.transfer then self.transfer:Hide() end
+    if self.reportMenu then self.reportMenu.layer:Hide() end
 end
 
 function V:Clear()
@@ -240,6 +242,116 @@ function V:ScopeOptions(scope)
 end
 
 
+function V:MenuButton(parent, x, y, width, callback)
+    local button = self:Button(parent, "", x, y, width, callback)
+    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    button.labelText:ClearAllPoints()
+    button.labelText:SetPoint("LEFT", button, "LEFT", 10, 0)
+    button.labelText:SetJustifyH("LEFT")
+    button.labelText:SetWidth(width - 33)
+    for row = 0, 2 do
+        local mark = self.widgets.texture(button, "ARTWORK", self.colors.muted)
+        mark:SetPoint("CENTER", button, "RIGHT", -14, 2 - row * 2)
+        mark:SetSize(10 - row * 4, 2)
+    end
+    return button
+end
+
+function V:MakeReportMenu()
+    local browser = self.browser.frame
+    local layer = CreateFrame("Frame", nil, browser)
+    layer:SetPoint("TOPLEFT", browser, "TOPLEFT", 0, -174)
+    layer:SetPoint("BOTTOMRIGHT", browser, "BOTTOMRIGHT", 0, 0)
+    layer:SetFrameLevel(browser:GetFrameLevel() + 8)
+    layer:EnableMouse(true)
+    layer:SetScript("OnMouseDown", function(widget) widget:Hide() end)
+    layer:Hide()
+
+    local C = self.colors
+    local panel = self.widgets.panel(layer, menuWidth, 30, C.header, true)
+    panel:EnableMouse(true)
+    local rail = self.widgets.texture(panel, "ARTWORK", C.border)
+    rail:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -5, -6)
+    rail:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -5, 6)
+    rail:SetWidth(3)
+    local thumb = self.widgets.texture(panel, "OVERLAY", C.purpleLight)
+    thumb:SetWidth(3)
+
+    local menu = {layer = layer, panel = panel, rows = {}, rail = rail, thumb = thumb}
+    self.reportMenu = menu
+    local function Scroll(_, delta)
+        self:RenderReportMenu(menu.offset - delta * 3)
+    end
+    panel:EnableMouseWheel(true)
+    panel:SetScript("OnMouseWheel", Scroll)
+    for index = 1, menuMaxRows do
+        local row = self.widgets.button(panel, "", menuWidth - 18, menuRowHeight - 2, function(button)
+            layer:Hide()
+            menu.choose(button.value, button.index)
+        end)
+        row:SetPoint("TOPLEFT", panel, "TOPLEFT", 6, -6 - (index - 1) * menuRowHeight)
+        row.labelText:ClearAllPoints()
+        row.labelText:SetPoint("LEFT", row, "LEFT", 10, 0)
+        row.labelText:SetJustifyH("LEFT")
+        row:SetScript("OnMouseWheel", Scroll)
+        row:EnableMouseWheel(true)
+        menu.rows[index] = row
+    end
+end
+
+function V:RenderReportMenu(offset)
+    local menu = self.reportMenu
+    local count = #menu.values
+    local visible = math.min(count, menuMaxRows)
+    local maxOffset = count - visible
+    menu.offset = math.max(0, math.min(maxOffset, offset))
+    menu.panel:SetHeight(12 + visible * menuRowHeight)
+    for index, row in ipairs(menu.rows) do
+        local itemIndex = index + menu.offset
+        local value = menu.values[itemIndex]
+        if value then
+            row.value, row.index = value, itemIndex
+            row.labelText:SetText(Safe(menu.label(value)))
+            self.widgets.select(row, value == menu.selected)
+            row:Show()
+        else
+            row:Hide()
+        end
+    end
+    if maxOffset > 0 then
+        local height = visible * menuRowHeight
+        local thumbHeight = math.max(18, height * visible / count)
+        menu.thumb:ClearAllPoints()
+        menu.thumb:SetPoint("TOPRIGHT", menu.panel, "TOPRIGHT", -5,
+            -6 - (height - thumbHeight) * menu.offset / maxOffset)
+        menu.thumb:SetHeight(thumbHeight)
+        menu.rail:Show()
+        menu.thumb:Show()
+    else
+        menu.rail:Hide()
+        menu.thumb:Hide()
+    end
+end
+
+function V:ToggleReportMenu(anchor, values, selected, label, choose)
+    if not self.reportMenu then self:MakeReportMenu() end
+    local menu = self.reportMenu
+    if menu.layer:IsShown() and menu.anchor == anchor then
+        menu.layer:Hide()
+        return
+    end
+    for _, input in ipairs(self.inputs) do input:ClearFocus() end
+    menu.anchor, menu.values, menu.selected, menu.label, menu.choose = anchor, values, selected, label, choose
+    menu.panel:ClearAllPoints()
+    menu.panel:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -4)
+    local offset = 0
+    for index, value in ipairs(values) do
+        if value == selected then offset = math.max(0, index - menuMaxRows); break end
+    end
+    self:RenderReportMenu(offset)
+    menu.layer:Show()
+end
+
 function V:MakeBrowser()
     local C = self.colors
     local frame = self:Panel()
@@ -258,20 +370,30 @@ function V:MakeBrowser()
     end
 
     self:Button(frame, "<", 0, -141, 30, function() self:ChangeTab(-1) end)
-    B.tab = self:Button(frame, "", 36, -141, 205, function() self:ChangeTab(1) end)
-    self:Button(frame, ">", 247, -141, 30, function() self:ChangeTab(1) end)
-    B.scope = self:Button(frame, "", 287, -141, 165, function()
-        B.scopeValue = Next(self:ScopeList(), B.scopeValue)
-        B.pageIndex = 1
-        self:RefreshBrowser()
+    B.tab = self:MenuButton(frame, 36, -141, 205, function(button)
+        self:ToggleReportMenu(button, B.tabs, B.tabs[B.tabIndex], function(tab) return tab.label end,
+            function(_, index) self:SelectTab(index) end)
     end)
-    B.mode = self:Button(frame, "", 462, -141, 144, function()
-        B.modeValue = Next(self.page == "Account" and accountModes or modes, B.modeValue)
-        B.pageIndex = 1
-        self:RefreshBrowser()
+    self:Button(frame, ">", 247, -141, 30, function() self:ChangeTab(1) end)
+    B.scope = self:MenuButton(frame, 287, -141, 165, function(button)
+        self:ToggleReportMenu(button, self:ScopeList(), B.scopeValue, function(value)
+            return self:ScopeLabel(value)
+        end, function(value)
+            B.scopeValue, B.pageIndex = value, 1
+            self:RefreshBrowser()
+        end)
+    end)
+    B.mode = self:MenuButton(frame, 462, -141, 144, function(button)
+        local choices = self.page == "Account" and accountModes or modes
+        self:ToggleReportMenu(button, choices, B.modeValue, function(value) return modeNames[value] end,
+            function(value)
+                B.modeValue, B.pageIndex = value, 1
+                self:RefreshBrowser()
+            end)
     end)
     self:Button(frame, "Refresh", 616, -141, 96, function() self:ApplyFilters() end)
     B.manual = self:Button(frame, "TIMERS", 722, -141, 128, function()
+        if self.reportMenu then self.reportMenu.layer:Hide() end
         if self.page == "Account" then self:CompareDialog() else self:ManualDialog() end
     end)
 
@@ -350,6 +472,7 @@ function V:MakeBrowser()
 end
 
 function V:ApplyFilters()
+    if self.reportMenu then self.reportMenu.layer:Hide() end
     local B = self.browser
     local filter, err = D:Filter({from = B.from:GetText(), to = B.to:GetText()})
     local raw = B.session:GetText()
@@ -366,8 +489,13 @@ end
 
 function V:ChangeTab(delta)
     local B = self.browser
-    B.tabIndex = (B.tabIndex - 1 + delta) % #B.tabs + 1
-    B.pageIndex = 1
+    self:SelectTab((B.tabIndex - 1 + delta) % #B.tabs + 1)
+end
+
+function V:SelectTab(index)
+    if self.reportMenu then self.reportMenu.layer:Hide() end
+    local B = self.browser
+    B.tabIndex, B.pageIndex = index, 1
     if self.page == "Location History" then B.modeValue = B.tabIndex > 5 and "zone" or "total" end
     if self.page == "Sessions" then B.modeValue = "records" end
     self:RefreshBrowser()

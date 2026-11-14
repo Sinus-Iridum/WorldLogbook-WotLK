@@ -1,4 +1,4 @@
-WORLDLOGBOOK 2.01.001 READABLE INTERFACE
+WORLDLOGBOOK 2.02.000 PERSONAL BUFFS
 WoW WotLK 3.3.5a, Interface 30300
 Author and maintainer: Sinus_Iridum
 
@@ -13,6 +13,9 @@ Drag the top bar to move WorldLogbook. Drag the bottom-right grip to scale the
 entire window. The footer shows the active scale and your preference is saved
 when you release the grip. Settings also accepts a numeric scale. On smaller
 screens the window fits the available space. Press Escape to close the window.
+
+Click or right-click the report, character, or grouping selector to open its list.
+The report arrows also step through reports. Scroll to reach longer lists.
 
 UPGRADE
 The first v2 login for each character moves its detailed v1 records into a separate
@@ -36,6 +39,10 @@ DASHBOARD
 - Combat, Enemies and Abilities display combat state, encounters, creature engagements,
   conditional boss results, damage, healing, deaths, pets, cast/channel time, auras,
   cooldown observations, and correlated consumable use.
+- In Abilities, choose Buffs on me for helpful effects active on your character
+  from any caster. Duration adds up observed time and Longest shows the longest
+  continuous interval. This data is collected starting with v2.02.000. Manage
+  collection in Privacy & Tracking under Abilities & Spells.
 - Character Stats covers the applicable Wrath character sheet, a stat timeline,
   equipped time, durability, builds, and available item-level and trinket information.
 - Movement shows sampled modes, estimated distance, and recognized mount usage.

@@ -5,8 +5,8 @@
 ## Notes: A privacy-conscious character activity and statistics logbook.
 ## Author: Sinus_Iridum
 ## X-Maintainer: Sinus_Iridum
-## X-WorldLogbookBuild: WotLK 3.3.5a v2.01.002
-## Version: 2.01.002
+## X-WorldLogbookBuild: WotLK 3.3.5a v2.02.000
+## Version: 2.02.000
 ## SavedVariables: WorldLogbookDB
 ## SavedVariablesPerCharacter: WorldLogbookCharDB
 

@@ -5,7 +5,7 @@ local addon = {}
 _G.WorldLogbook = addon
 
 addon.name = "WorldLogbook"
-addon.version = "2.01.002"
+addon.version = "2.02.000"
 addon.handlers = {}
 addon.unsupportedEvents = {}
 addon.eventErrors = {}

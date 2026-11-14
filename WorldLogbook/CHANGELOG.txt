@@ -1,5 +1,15 @@
 WorldLogbook - Changelog
 
+2.02.000 - Personal buffs and report menus
+- Added Buffs on me under Abilities with total duration and longest continuous
+  uptime for helpful effects on the player.
+- Added left-click and right-click dropdowns for report, character, and grouping
+  selectors. The report arrows remain available for quick switching.
+
+2.01.002 - Release history and maintainer links
+- Added the full release history and the missing per-version changelogs.
+- Updated the release version and maintainer links.
+
 2.01.001 - Interface startup fix
 - Fixed startup when the client still uses a file list that omits WindowScale.lua.
 - Kept the window hidden during construction so errors leave the game view clear.

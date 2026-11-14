@@ -1,4 +1,4 @@
-# WorldLogbook v2.01.001 architecture
+# WorldLogbook v2.02.000 architecture
 
 Core.lua handles initialization, event dispatch and slash entry points. Optional
 events register defensively. Diagnostics check API availability and event names.
@@ -31,7 +31,9 @@ Activity, combat, character stats, movement, progression, professions, economy a
 group modules register with the same manager. Wrath combat-log processing filters to
 the player and owned units and folds output into compact summaries. The activity
 classifier uses observed actions and measures Blizzard flags separately. Duration and
-event windows remain separate where their dimensions overlap.
+event windows remain separate where their dimensions overlap. The Buffs on me
+report follows the player's helpful auras from UNIT_AURA and the first world
+snapshot. It stores one active timer per spell in its own journal section.
 
 Reports.lua queries native history, dated rollups and recent detail. ReportUI.lua
 provides the report browser, comparisons, privacy controls, settings and data tools.
@@ -51,6 +53,7 @@ a maintenance boundary and resume against updated records.
 
 ## Wrath interface references
 
+- [Blizzard player buff frame](https://github.com/wowgaming/3.3.5-interface-files/blob/main/BuffFrame.lua)
 - [Blizzard CombatLog implementation](https://github.com/wowgaming/3.3.5-interface-files/blob/main/Blizzard_CombatLog/Blizzard_CombatLog.lua)
 - [Blizzard character sheet](https://github.com/wowgaming/3.3.5-interface-files/blob/main/PaperDollFrame.lua)
 - [Blizzard quest log](https://github.com/wowgaming/3.3.5-interface-files/blob/main/QuestLogFrame.lua)

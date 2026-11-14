@@ -34,6 +34,7 @@ R.pages = {
         Tab("Casts and channels", "spells", "casts", "successes", "Observed cast events", "castSeconds"),
         Tab("Spell output", "spells", "output", "damage", "Observed combat log", "healing"),
         Tab("Aura uptime", "spells", "auras", "seconds", "Derived observed aura intervals"),
+        Tab("Buffs on me", "spells", "playerBuffs", "seconds", "Helpful effects observed on this character", "longest"),
         Tab("Pet abilities", "spells", "utility", "petUses", "Observed pet cast events"),
         Tab("Consumables", "spells", "consumables", "uses", "Correlated item use"),
     },
@@ -276,7 +277,8 @@ local function WithLive(tab, callback)
     local activity, combat, character = addon.ActivityTracker, addon.CombatTracker, addon.CharacterTracker
     local movement, progression = addon.MovementTracker, addon.ProgressionTracker
     local profession, economy, group = addon.ProfessionTracker, addon.EconomyTracker, addon.GroupTracker
-    for _, set in ipairs({activity.timers, activity.panels, character.equipment, economy.windows, combat.auras, addon.WorldTracker.geography}) do
+    for _, set in ipairs({activity.timers, activity.panels, character.equipment, economy.windows,
+        combat.auras, combat.playerBuffs, addon.WorldTracker.geography}) do
         for _, timer in pairs(set) do timers[#timers + 1] = timer end
     end
     for _, timer in pairs({activity.manual, activity.loading, combat.state, combat.petTimer,
@@ -287,9 +289,11 @@ local function WithLive(tab, callback)
     for _, timer in ipairs(timers) do
         if timer.started and (not tab.category or timer.category == tab.category)
             and (not tab.section or timer.section == tab.section) then
+            local elapsed = math.max(0, GetTime() - timer.started)
             callback({key = timer.key, label = timer.label, category = timer.category, section = timer.section,
                 at = timer.at, day = addon:Day(timer.at), context = timer.context, note = "In progress",
-                values = {seconds = math.max(0, GetTime() - timer.started)}})
+                values = {seconds = elapsed, longest = timer.section == "playerBuffs"
+                    and (elapsed + (timer.previousSeconds or 0)) or nil}})
         end
     end
 end

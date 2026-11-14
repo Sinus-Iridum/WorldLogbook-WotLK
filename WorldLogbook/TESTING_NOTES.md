@@ -1,4 +1,15 @@
-# WorldLogbook v2.01.001 validation
+# WorldLogbook v2.02.000 validation
+
+## Personal buffs and report menus
+
+- Checked active buffs on entry, effects from other casters on the player,
+  refreshes, overlapping copies, and the exclusion of effects on other units.
+- Checked observed totals, longest intervals through zone changes, pause, private
+  mode, the section toggle, logout, and scoped export and restore in Lua 5.1.
+- Opened report, character, and grouping lists with the mock controls, selected
+  entries with either selector click, and checked arrow navigation, long lists,
+  page switches, scaling, and Escape. Inspected rendered mock views of the
+  Abilities list and Buffs on me.
 
 ## Startup regression checks
 
@@ -40,7 +51,8 @@
 ## Warmane acceptance pass
 
 Use /worldlogbook after installing. Confirm that navigation, text and inputs fit your
-UI scale. Compare server time with /played, cross a zone boundary and enter an
+UI scale. Open Abilities and select Buffs on me from the dropdown. Apply or
+receive a buff and check its duration and longest interval. Compare server time with /played, cross a zone boundary and enter an
 instance. Check AFK flags and a cast or encounter. Review a known quest turn-in,
 self-loot, and profession event on your locale. Try privacy switches and one scoped
 export. Reload and confirm persistence before relying on collected data.

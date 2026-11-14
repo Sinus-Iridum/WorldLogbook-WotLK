@@ -740,7 +740,7 @@ function addon:CreateUI()
         else
             if not reportUI then
                 reportUI = addon:CreateReportUI(main, body, selectPage, {
-                    panel = Panel, text = Text, texture = Texture, button = Button,
+                    panel = Panel, text = Text, texture = Texture, button = Button, select = Select,
                     refreshOverview = function() if refreshOverviewCards then refreshOverviewCards() end end,
                     applyScale = function(value) scale:Apply(value) end,
                 })

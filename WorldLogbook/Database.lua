@@ -56,6 +56,8 @@ function addon:NormalizeSettings(settings)
     for id, values in pairs(sections) do
         if type(values) ~= "table" then sections[id] = nil end
     end
+    local spellSections = EnsureTable(sections, "spells")
+    if spellSections.playerBuffs == nil then spellSections.playerBuffs = spellSections.auras ~= false end
     EnsureTable(settings, "detailMode")
     EnsureTable(settings, "signals")
     EnsureTable(settings, "hiddenCards")
